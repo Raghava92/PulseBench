@@ -10,18 +10,29 @@ PulseBench is an open-source project that builds the same desktop application wi
 
 **Overall picks:** Iced and Rustolonia. GPUI and NSH lead the UI, UX and control rankings.
 
+## Quick start
+
+Requires [Rust](https://rust-lang.org/), [PowerShell 7](https://learn.microsoft.com/en-us/powershell/) (Windows) or Bash (macOS and Linux), [.NET 11 SDK](https://dotnet.microsoft.com/en-us/) for the .NET builds, and the [NSH CLI](https://nsh.dev/docs/installation/) for NSH.
+
+| Action | Windows | macOS and Linux |
+|---|---|---|
+| Build apps | `./build.ps1` | `./build.sh` |
+| Run tests | `./test.ps1` | `./test.sh` |
+| Build selected apps | `./build.ps1 -Only iced,slint` | `./build.sh iced slint` |
+| Run benchmarks | `./test.ps1 -Suite Bench` | — |
+| Heavy workload | `./test.ps1 -Suite Heavy` | — |
+
+Benchmarks require Windows. Reports are saved to `results/bench/<run-id>/`.
+
 ## The benchmark application
 
 PulseBench Workbench combines searchable notes, Markdown editing and live preview, task management, a sortable 10,000-row data list, Fluent controls, themes, window effects and system tray support. Unlike a simple demo, it tests everyday interactions, data-heavy views and background behavior using the same Rust core and test data.
 
-<details>
-<summary>View Workbench screenshots</summary>
+### Workbench screenshots
 
 ![Earlier Workbench builds: NSH notes and controls, AwAUI tasks and egui settings](assets/visuals/09-workbench-ui-showcase.png)
 
 Selected original captures from earlier builds.
-
-</details>
 
 ## Test environment and method
 
@@ -69,42 +80,29 @@ Scripted measurements use process-tree counters and composed-screen changes.
 
 Lower values generally indicate lower resource usage or latency. Warm ready measures the time until content is ready and still; p95 is the 95th percentile. Each heatmap column is ranked separately.
 
-<details>
-<summary>Executable size and launch memory</summary>
+### Executable size and launch memory
 
 ![Executable size and launch RAM of all 16 frameworks](assets/visuals/04-size-and-launch.svg)
 
 EXE sizes exclude separate dependencies.
 
-</details>
-
-<details>
-<summary>CPU and memory during heavy use</summary>
+### CPU and memory during heavy use
 
 ![Average CPU and memory usage during three minutes of scripted work](assets/visuals/05-heavy-use.svg)
 
-</details>
-
-<details>
-<summary>Memory lifecycle — launch, idle, taskbar, tray and restore</summary>
+### Memory lifecycle — launch, idle, taskbar, tray and restore
 
 ![Memory across ten Task Manager test states for all 16 frameworks](assets/visuals/06-memory-lifecycle.svg)
 
 Task Manager measures resident memory; Windows can trim the working set without freeing all committed memory.
 
-</details>
-
-<details>
-<summary>Scrolling and UI responsiveness</summary>
+### Scrolling and UI responsiveness
 
 ![First scroll response, scroll UI-thread latency, page switch and theme switch](assets/visuals/07-responsiveness.svg)
 
 Scroll update rates are not display FPS. Scripted workload comparisons include builds with recorded scroll updates.
 
-</details>
-
-<details>
-<summary>Additional benchmark leaders</summary>
+### Additional benchmark leaders
 
 | Measurement | Best recorded result |
 |---|---|
@@ -118,8 +116,6 @@ Scroll update rates are not display FPS. Scripted workload comparisons include b
 | Lowest typing CPU | AwAUI — 0.1% |
 | Fastest page switch | CUI — 19.5 ms |
 | Fastest theme switch | AwAUI — 38 ms |
-
-</details>
 
 ## Overall rankings and tiers
 
@@ -166,32 +162,6 @@ Rankings consider the range and quality of controls, consistency with Fluent des
 - **zgui:** A developing GUI framework with a retained GPU renderer. Slow startup and high active memory use in the tested build make it difficult to recommend for general desktop applications at present.
 
 Results describe the tested Windows builds, not every possible implementation. Performance on macOS, Linux and much larger workloads has not been established by these tests.
-
-## Quick start
-
-Requirements: [Rust](https://rust-lang.org/), [PowerShell 7](https://learn.microsoft.com/en-us/powershell/) on Windows or Bash on macOS and Linux, [.NET 11 SDK](https://dotnet.microsoft.com/en-us/) for Windows .NET contenders, and the [NSH CLI](https://nsh.dev/docs/installation/) for NSH. The Rust version is pinned in `rust-toolchain.toml`.
-
-| Action | Windows (PowerShell 7) | macOS and Linux (Bash) |
-|---|---|---|
-| Build all supported apps | `./build.ps1` | `./build.sh` |
-| Run all supported tests | `./test.ps1` | `./test.sh` |
-| Build selected apps | `./build.ps1 -Only iced,slint` | `./build.sh iced slint` |
-| Package binaries | `./build.ps1 -Zip` | — |
-| Unit tests | `./test.ps1 -Suite Unit` | `./test.sh` |
-| Unit tests for selected crates | — | `./test.sh core hub` |
-| Hub scenarios | `./test.ps1 -Suite Hub` | — |
-| One hub scenario | `./test.ps1 -Suite Hub -Scenario s13` | — |
-| Benchmark | `./test.ps1 -Suite Bench` | — |
-| One benchmark test | `./test.ps1 -Suite Bench -Test Launch` | — |
-| Heavy workload | `./test.ps1 -Suite Heavy` | — |
-| Benchmark selected frameworks | `./test.ps1 -Suite Bench -Framework iced,slint` | — |
-| Merge benchmark runs | `./test.ps1 -Merge <run-id>,<run-id>` | — |
-
-- **Framework IDs:** `awaui bui cui dioxus egui ferroui floem freya gpui hub iced jalium nsh rune rustolonia slint zgui`.
-- **Benchmark tests:** `Launch`, `Use`, `Minimise`, `Renderer`, `All`.
-- **Hub scenarios:** `s01` startup, `s05` search, `s06` persistence, `s07` tasks, `s09` Data Lab, `s11` controls, `s13` window material, `esc` dialog Escape, `s20` screen timing, `s21` soak, `s22` idle states.
-
-Hub, Bench and Heavy require Windows. Run benchmarks on an idle machine. Reports are generated in `results/bench/<run-id>/report.md` and `report.html`.
 
 ## License
 
