@@ -50,20 +50,20 @@ Scripted measurements use process-tree counters and composed-screen changes.
 |---|---|---|---|---|
 | [AwAUI](https://github.com/AwAUI/AwAUI) | C# | 0.2.26 | Direct3D 11 | Whole window |
 | [BUI](https://github.com/ppmpreetham/BUI) | Rust | 0.6.0 | Direct3D 11 | Title bar |
-| [CUI](https://docs.rs/cui-rs/latest/cui/) | Rust and C | 0.1.3 | OpenGL | Whole window |
+| [CUI](https://github.com/Inokinoki/cui-rs) | Rust and C | 0.1.3 | OpenGL | Whole window |
 | [Dioxus](https://github.com/DioxusLabs/dioxus) | Rust | 0.7.3 | WebView2 | Title bar |
-| [egui](https://github.com/emilk/egui) | Rust | 0.38.1 | Direct3D 12 / OpenGL | Whole window |
+| [egui](https://www.egui.rs/) | Rust | 0.38.1 | Direct3D 12 / OpenGL | Whole window |
 | [FerroUI](https://github.com/wieslawsoltes/FerroUI) | Rust | 0.6.0 | Direct3D 11 | Whole window |
-| [Floem](https://github.com/lapce/floem) | Rust | 0.2.0 | Direct3D 12 | Title bar |
-| [Freya](https://github.com/freya-rs/freya) | Rust | 0.4.3 | OpenGL | Title bar |
-| [GPUI](https://gpui.rs/) ([GPUI Kit](https://github.com/longbridge/gpui-kit)) | Rust | git pin | Direct3D 11 | Whole window |
-| [Iced](https://github.com/iced-rs/iced) | Rust | 0.14.0 | CPU (tiny-skia) | Whole window |
+| [Floem](https://lap.dev/floem/) | Rust | 0.2.0 | Direct3D 12 | Title bar |
+| [Freya](https://freyaui.dev/) | Rust | 0.4.3 | OpenGL | Title bar |
+| [GPUI](https://gpui.rs/) ([GPUI Kit](https://gpui-kit.com/)) | Rust | git pin | Direct3D 11 | Whole window |
+| [Iced](https://iced.rs/) | Rust | 0.14.0 | CPU (tiny-skia) | Whole window |
 | [Jalium.UI](https://github.com/VeryJokerJal/Jalium.UI) | C# | 26.11.2 | Direct3D 12 | Whole window |
 | [NSH](https://nsh.dev/) | Rust | 0.10.1 | Direct3D 11 | Whole window |
 | [Rune](https://github.com/anomalyco/rune) | Rust | git pin | Direct3D 12 | Whole window |
-| [Rustolonia](https://docs.rs/crate/rustolonia/latest) | Rust and .NET | 12.2.4 | CPU (tiny-skia) | Whole window |
+| [Rustolonia](https://github.com/Devolutions/rustolonia) | Rust and .NET | 12.2.4 | CPU (tiny-skia) | Whole window |
 | [Slint](https://slint.dev/) | Rust | 1.19.0 | CPU (software) | Whole window |
-| [zgui](https://crates.io/crates/zgui) | Rust | 0.1.0 | Direct3D 12 / OpenGL | Title bar |
+| [zgui](https://zgui.zortax.de/) | Rust | 0.1.0 | Direct3D 12 / OpenGL | Title bar |
 
 - **Graphics backend:** reported configuration and graphics modules loaded by each build.
 - **Title-bar backdrop:** the toolkit's renderer draws an opaque client area, so Mica shows only in the title bar.
