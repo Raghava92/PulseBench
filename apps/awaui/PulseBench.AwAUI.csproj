@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    PulseBench Workbench on AwAUI (pure C#, no .awaui markup). The shared Rust core is linked
+    statically from target/release/pulsebench_core_ffi.lib, so this app builds only with NativeAOT
+    (dotnet publish -p:NativeAot=true); tools/stage9_build.ps1 -Only awaui runs both steps.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>PulseBench.AwAUI</RootNamespace>
+    <AssemblyName>pulsebench-awaui</AssemblyName>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <OptimizationPreference>Speed</OptimizationPreference>
+    <!-- Startup and memory: no runtime features a shipped desktop app does not use. -->
+    <StackTraceSupport>false</StackTraceSupport>
+    <IlcGenerateStackTraceData>false</IlcGenerateStackTraceData>
+    <IlcFoldIdenticalMethodBodies>true</IlcFoldIdenticalMethodBodies>
+    <EventSourceSupport>false</EventSourceSupport>
+    <DebuggerSupport>false</DebuggerSupport>
+    <MetadataUpdaterSupport>false</MetadataUpdaterSupport>
+    <HttpActivityPropagationSupport>false</HttpActivityPropagationSupport>
+    <EnableUnsafeBinaryFormatterSerialization>false</EnableUnsafeBinaryFormatterSerialization>
+    <!-- Workstation GC without the background GC thread: one thread fewer and a smaller heap reservation. -->
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <PulseBenchFfiLib>$(MSBuildThisFileDirectory)../../target/release/pulsebench_core_ffi.lib</PulseBenchFfiLib>
+  </PropertyGroup>
+  <!-- AwAUI 0.2.26 from NuGet (0.2.27 is tagged on GitHub but not yet on NuGet), as the upstream desktop template references it; AwA.Arc only for the Markdown preview. -->
+  <ItemGroup>
+    <PackageReference Include="AwAUI" Version="0.2.26" />
+    <PackageReference Include="AwAUI.Desktop.Windows" Version="0.2.26" />
+    <PackageReference Include="AwAUI.Arc.Markdown" Version="0.1.13" />
+  </ItemGroup>
+  <!-- Static link of the Rust core; system libraries per `cargo rustc -p pulsebench-core-ffi -release -print native-static-libs`. -->
+  <ItemGroup>
+    <DirectPInvoke Include="pulsebench_core_ffi" />
+    <NativeLibrary Include="$(PulseBenchFfiLib)" />
+    <NativeLibrary Include="advapi32.lib;ntdll.lib;userenv.lib;ws2_32.lib;bcrypt.lib;synchronization.lib;dwmapi.lib;user32.lib;gdi32.lib;comctl32.lib" />
+  </ItemGroup>
+  <Target Name="PulseBenchRequireFfi" BeforeTargets="Build">
+    <Error Condition="!Exists('$(PulseBenchFfiLib)')"
+           Text="Missing $(PulseBenchFfiLib). Run: cargo build --release -j 2 -p pulsebench-core-ffi" />
+  </Target>
+</Project>

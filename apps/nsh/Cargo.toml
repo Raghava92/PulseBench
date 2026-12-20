@@ -1,0 +1,33 @@
+[package]
+name = "pulsebench-nsh"
+description = "PulseBench Workbench, Native Shell contender (org.pulsebench.nsh)"
+version = "4.0.0"
+edition = "2021"
+rust-version = "1.97"
+license = "MIT"
+publish = false
+
+# Built by the `nsh` CLI (`nsh run`, `nsh package --target windows`), which
+# generates the runner around this crate. Kept out of the main workspace so
+# its toolchain and lockfile stay its own.
+[workspace]
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+pulsebench-core = { path = "../../crates/pulsebench-core" }
+pulsebench-material = { path = "../../crates/pulsebench-material" }
+pulsebench-fluent = { path = "../../crates/pulsebench-fluent" }
+pulsebench-tray = { path = "../../crates/pulsebench-tray" }
+# Rust-only mode: no QuickJS is linked. Crate names per nsh.dev/docs/rust.
+nsh-core = "=0.10.1"
+nsh-base = "=0.10.1"
+log = "0.4"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+strip = "symbols"
+

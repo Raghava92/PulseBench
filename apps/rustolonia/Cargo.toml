@@ -1,0 +1,28 @@
+[package]
+name = "pulsebench-rustolonia"
+description = "PulseBench Workbench, Rustolonia contender (org.pulsebench.rustolonia)"
+version = "4.0.0"
+edition = "2021"
+rust-version = "1.88"
+license = "MIT"
+publish = false
+
+# Own workspace: Rustolonia comes from git and needs a NativeAOT host built
+# from the same revision (RUSTOLONIA_HOST_DIR), so it is kept apart.
+[workspace]
+
+[[bin]]
+name = "pulsebench-rustolonia"
+path = "src/main.rs"
+
+[dependencies]
+pulsebench-core = { path = "../../crates/pulsebench-core" }
+pulsebench-material = { path = "../../crates/pulsebench-material" }
+pulsebench-tray = { path = "../../crates/pulsebench-tray" }
+rustolonia = { git = "https://github.com/Devolutions/rustolonia", tag = "v12.2.4" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+strip = "symbols"

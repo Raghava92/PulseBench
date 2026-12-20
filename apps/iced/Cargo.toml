@@ -1,0 +1,17 @@
+[package]
+name = "pulsebench-iced"
+description = "PulseBench Workbench, Iced contender (org.pulsebench.iced)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+pulsebench-core.workspace = true
+# wgpu, with tiny-skia (CPU) compiled in for the stage 8 renderer A/B;
+# `ICED_BACKEND` picks one at start. tokio drives the autosave timer.
+iced = { version = "=0.14.0", default-features = false, features = ["wgpu", "tiny-skia", "tokio"] }
+pulsebench-fluent.workspace = true
+pulsebench-material.workspace = true
+pulsebench-tray.workspace = true

@@ -1,0 +1,31 @@
+[package]
+name = "pulsebench-slint"
+description = "PulseBench Workbench, Slint contender (org.pulsebench.slint)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+build = "build.rs"
+
+[dependencies]
+pulsebench-core.workspace = true
+# One backend: no Qt, no Skia. Stage 6 draws with the software renderer;
+# femtovg stays compiled in for the SLINT_BACKEND=winit-femtovg A/B.
+slint = { version = "=1.19.0", default-features = false, features = [
+    "std",
+    "compat-1-2",
+    "backend-winit",
+    "renderer-femtovg",
+    "renderer-software",
+    "accessibility",
+] }
+
+[build-dependencies]
+slint-build = "=1.19.0"
+
+[dependencies.pulsebench-material]
+workspace = true
+
+[dependencies.pulsebench-tray]
+workspace = true

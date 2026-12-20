@@ -1,0 +1,22 @@
+[package]
+name = "pulsebench-rune"
+version = "4.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+# Pinned to the dev revision fetched 2026-12-16; the Rune README asks for a pinned rev of dev.
+rune = { git = "https://github.com/anomalyco/rune", rev = "96e83ee68887e51a6b7a045676ea7a73318a8c2e" }
+rune-kit = { git = "https://github.com/anomalyco/rune", rev = "96e83ee68887e51a6b7a045676ea7a73318a8c2e" }
+pulsebench-core = { path = "../../crates/pulsebench-core" }
+pulsebench-material = { path = "../../crates/pulsebench-material" }
+pulsebench-fluent = { path = "../../crates/pulsebench-fluent" }
+pulsebench-tray = { path = "../../crates/pulsebench-tray" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+strip = "symbols"

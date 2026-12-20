@@ -1,0 +1,5 @@
+# Shell scripts must keep LF endings to run on macOS and Linux.
+*.sh text eol=lf
+*.ps1 text eol=crlf
+*.docx binary
+*.zip binary

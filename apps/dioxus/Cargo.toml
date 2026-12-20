@@ -1,0 +1,25 @@
+[package]
+name = "pulsebench-dioxus"
+version = "4.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+dioxus = { version = "0.7.3", default-features = false, features = ["macro", "html", "signals", "hooks", "document"] }
+dioxus-desktop = { version = "0.7.3", default-features = false, features = ["tokio_runtime"] }
+pulsebench-core = { path = "../../crates/pulsebench-core" }
+pulsebench-material = { path = "../../crates/pulsebench-material" }
+pulsebench-fluent = { path = "../../crates/pulsebench-fluent" }
+pulsebench-tray = { path = "../../crates/pulsebench-tray" }
+tokio = { version = "1", features = ["rt-multi-thread", "time"] }
+# Dioxus Desktop 0.7's release menu handler references these Wry methods
+# even when its desktop devtools integration is disabled.
+wry = { version = "0.53.5", default-features = false, features = ["devtools"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+strip = "symbols"

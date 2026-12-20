@@ -1,0 +1,17 @@
+[package]
+name = "pulsebench-core-ffi"
+description = "C ABI over pulsebench_core::Workbench, for the C contender"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "pulsebench_core_ffi"
+# cdylib: pulsebench_core_ffi.dll for the conventional-.NET Jalium build. staticlib: linked into CUI and AwAUI.
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+pulsebench-core.workspace = true
+pulsebench-material.workspace = true

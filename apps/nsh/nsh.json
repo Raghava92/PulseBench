@@ -1,0 +1,7 @@
+{
+  "name": "PulseBench Workbench (NSH)",
+  "id": "org.pulsebench.nsh",
+  "rust": ".",
+  "root": "App",
+  "appearance": "system"
+}

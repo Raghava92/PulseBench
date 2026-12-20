@@ -1,0 +1,46 @@
+[workspace]
+resolver = "2"
+members = ["crates/pulsebench-core", "crates/pulsebench-fluent", "crates/pulsebench-material", "crates/pulsebench-tray", "crates/pulsebench-core-ffi", "crates/pulsebench-hub", "apps/slint", "apps/egui", "apps/iced", "apps/cui"]
+# Own workspaces: apps/nsh (nsh CLI), apps/rustolonia (NativeAOT host),
+# apps/ferroui (its skia-bindings version conflicts with Slint's; a
+# `links = "skia"` crate may appear once per lockfile), apps/gpui.
+exclude = ["apps/nsh", "apps/rustolonia", "apps/ferroui", "apps/gpui", "apps/dioxus", "apps/floem", "apps/zgui", "apps/freya"]
+
+[workspace.package]
+version = "4.0.0"
+edition = "2021"
+rust-version = "1.88"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+pulsebench-core = { path = "crates/pulsebench-core" }
+pulsebench-material = { path = "crates/pulsebench-material" }
+pulsebench-fluent = { path = "crates/pulsebench-fluent" }
+pulsebench-tray = { path = "crates/pulsebench-tray" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+rusqlite = { version = "0.42", features = ["bundled"] }
+
+# CUI 1.4.0 with one input fix: a Ctrl release that arrives before the
+# frame has seen the pressed key no longer cancels the shortcut
+# (third_party/cui-sys/PULSEBENCH_PATCH.md).
+[patch.crates-io]
+cui-sys = { path = "third_party/cui-sys" }
+
+# Development: no debug info keeps link time and target size down on 8 GB.
+[profile.dev]
+debug = 0
+incremental = true
+
+# Dependencies are rebuilt rarely; optimise them so dev builds stay usable.
+[profile.dev.package."*"]
+opt-level = 1
+
+# Release is the only profile that is ever benchmarked.
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+strip = "symbols"

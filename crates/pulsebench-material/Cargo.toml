@@ -1,0 +1,24 @@
+[package]
+name = "pulsebench-material"
+description = "Stage 5: Windows 11 DWM Mica backdrop and dark title bar for a contender's own window"
+version = "4.0.0"
+edition = "2021"
+rust-version = "1.88"
+license = "MIT"
+publish = false
+
+[dependencies]
+pulsebench-core = { path = "../pulsebench-core" }
+
+# Path-only crate: used by the main workspace and by the separate
+# workspaces of apps/nsh, apps/rustolonia and apps/ferroui.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_UI_Shell",
+    "Win32_System_Threading",
+    "Win32_UI_Controls",
+    "Win32_UI_WindowsAndMessaging",
+] }

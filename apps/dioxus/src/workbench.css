@@ -1,0 +1,50 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px "Segoe UI", sans-serif; }
+.workbench {
+    --surface: #fff;
+    --panel: #eef1f5;
+    --ink: #18222e;
+    --border: #c5cfda;
+    --accent: #cbe3fc;
+    color: var(--ink);
+    background: var(--surface);
+    height: 100vh;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.dark { color-scheme: dark; --surface: #192028; --panel: #222d38; --ink: #e9eff6; --border: #46586b; --accent: #305479; }
+nav, footer { padding: var(--padding); background: var(--panel); }
+nav, .line { display: flex; gap: var(--padding); align-items: center; flex-wrap: wrap; }
+footer { border-top: 1px solid var(--border); }
+button, input, textarea, select { font: inherit; color: inherit; }
+button, input:not([type]), textarea, select { border-radius: 4px; border: 1px solid var(--border); background: var(--surface); padding: var(--padding); }
+button { cursor: pointer; transition: background-color var(--motion); }
+button:hover, .active { background: var(--accent); }
+.page { display: flex; flex-direction: column; gap: var(--padding); padding: var(--padding); overflow: auto; }
+.notes { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(15rem, 24%) minmax(0, 1fr); gap: var(--padding); }
+aside, .note { display: flex; min-height: 0; flex-direction: column; gap: var(--padding); }
+aside input { flex: 1; min-width: 0; }
+.note-list, .task-list, .preview { overflow: auto; }
+.virtual-list { flex: 1; min-height: 0; overflow: auto; }
+.virtual-row > * { width: 100%; height: 100%; }
+.note-list button { text-align: left; padding-block: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task-list .virtual-row > .line { flex-wrap: nowrap; min-width: 36rem; padding-inline: var(--padding); border-bottom: 1px solid var(--border); }
+.task-list .line button { padding-block: 2px; }
+.task-list .stretch { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stretch { flex: 1; }
+.panes { display: flex; gap: var(--padding); flex: 1; min-height: 0; }
+.panes > * { flex: 1; min-width: 0; }
+textarea { resize: none; }
+.preview { border: 1px solid var(--border); padding: var(--padding); }
+.preview table { border-collapse: collapse; }
+.preview th, .preview td { padding: 3px 6px; border: 1px solid var(--border); }
+.data-scroll { flex: 1; min-height: 0; overflow: auto; }
+.data-row { display: grid; grid-template-columns: 1fr 3fr 2fr 1.3fr 1.3fr 1fr 1fr; min-width: 36rem; }
+.data-row span { padding-inline: var(--padding); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; align-self: center; }
+.data-row:nth-child(even) { background: var(--panel); }
+.settings, .gallery { display: grid; gap: var(--padding); justify-items: start; }
+.overlay { padding: var(--padding); background: var(--panel); border: 1px solid var(--border); border-radius: 4px; }
+.modal-backdrop { position: fixed; inset: 0; display: grid; place-items: center; background: #0006; }
+
+/* Fluent System Icons as Segoe Fluent Icons glyphs (Windows 11 system font). */
+.icon { font-family: "Segoe Fluent Icons"; margin-right: 8px; vertical-align: -2px; }

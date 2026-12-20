@@ -1,0 +1,16 @@
+<Project>
+  <!--
+    Standalone: AwAUI comes from NuGet (0.2.24) like any consumer's app, so AwAUI.Arc shares the same
+    AwAUI assemblies. Mirrors the upstream samples' GC settings.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <PublishAot Condition="'$(NativeAot)' == 'true'">true</PublishAot>
+    <!-- DATAS: keeps the committed heap near the live set instead of growing it on a large-memory machine. -->
+    <GarbageCollectionAdaptationMode>1</GarbageCollectionAdaptationMode>
+  </PropertyGroup>
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" />
+  </ItemGroup>
+</Project>

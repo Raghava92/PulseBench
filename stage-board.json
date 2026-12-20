@@ -1,0 +1,13 @@
+{
+  "current_stage": 9,
+  "contenders": [
+    { "id": "slint", "verified_stage": 9, "working_stage": 9, "blocked": null },
+    { "id": "iced", "verified_stage": 9, "working_stage": 9, "blocked": null },
+    { "id": "ferroui", "verified_stage": 9, "working_stage": 9, "blocked": null },
+    { "id": "gpui", "verified_stage": 9, "working_stage": 9, "blocked": null },
+    { "id": "nsh", "verified_stage": 9, "working_stage": 9, "blocked": null },
+    { "id": "rustolonia", "verified_stage": 9, "working_stage": 9, "blocked": null },
+    { "id": "egui", "verified_stage": 9, "working_stage": 9, "blocked": null },
+    { "id": "cui", "verified_stage": 9, "working_stage": 9, "blocked": null }
+  ]
+}

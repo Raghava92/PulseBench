@@ -1,0 +1,4 @@
+<Project>
+  <!-- AwAUI desktop composition root and source generators, as the upstream samples use them. -->
+  <Import Project="$(MSBuildThisFileDirectory)../../third_party/AwAUI/samples/Directory.Build.targets" />
+</Project>

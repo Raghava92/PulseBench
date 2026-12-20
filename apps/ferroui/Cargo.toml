@@ -1,0 +1,29 @@
+[package]
+name = "pulsebench-ferroui"
+description = "PulseBench Workbench, FerroUI contender (org.pulsebench.ferroui)"
+version = "4.0.0"
+edition = "2021"
+rust-version = "1.88"
+license = "MIT"
+publish = false
+
+# Own workspace: FerroUI's skia-bindings and Slint's cannot share a lockfile.
+[workspace]
+
+[dependencies]
+pulsebench-core = { path = "../../crates/pulsebench-core" }
+pulsebench-material = { path = "../../crates/pulsebench-material" }
+pulsebench-fluent = { path = "../../crates/pulsebench-fluent" }
+pulsebench-tray = { path = "../../crates/pulsebench-tray" }
+# The facade's defaults (desktop platform detection, Skia, HarfBuzz) plus the
+# WinUI theme: Windows 11's WinUI 3 control look. Mica (stage 5) is FerroUI's own MicaBackdrop.
+ferroui = { version = "=0.6.0", features = ["winui-theme"] }
+# `Subscription` (the guard DispatcherTimer returns) lives here; the facade
+# re-exports this crate only with its `reactive` feature.
+ferroui-system = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+strip = "symbols"

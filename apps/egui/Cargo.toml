@@ -1,0 +1,24 @@
+[package]
+name = "pulsebench-egui"
+description = "PulseBench Workbench, egui contender (org.pulsebench.egui)"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.95"
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+pulsebench-core.workspace = true
+# wgpu on DX12 by default: its DirectComposition swapchain composites alpha, so a system backdrop
+# shows through the client area. `--no-default-features --features glow` builds the OpenGL
+# renderer for comparison (its surface is opaque: the backdrop reaches the title bar only).
+# No persistence layer of eframe's own.
+eframe = { version = "=0.38.1", default-features = false, features = ["accesskit", "default_fonts"] }
+pulsebench-fluent.workspace = true
+pulsebench-material.workspace = true
+pulsebench-tray.workspace = true
+
+[features]
+default = ["wgpu"]
+wgpu = ["eframe/wgpu"]
+glow = ["eframe/glow"]

@@ -1,0 +1,27 @@
+[package]
+name = "pulsebench-bui"
+description = "PulseBench Workbench, BUI (Blender UI engine) contender (org.pulsebench.bui)"
+version = "4.0.0"
+edition = "2021"
+rust-version = "1.88"
+# BUI is GPL-3.0-or-later; linking it makes this executable GPL-3.0-or-later. It is kept in its own
+# workspace and lockfile so no other contender links BUI code (see apps/bui/LICENSE-NOTE.md).
+license = "GPL-3.0-or-later"
+publish = false
+
+[workspace]
+
+[dependencies]
+pulsebench-core = { path = "../../crates/pulsebench-core" }
+pulsebench-material = { path = "../../crates/pulsebench-material" }
+pulsebench-fluent = { path = "../../crates/pulsebench-fluent" }
+pulsebench-tray = { path = "../../crates/pulsebench-tray" }
+# Image codecs, video, file browser, shell and Lua are not used by the Workbench; text (slug on the
+# GPU, freetype on the CPU raster), the GPU renderer, animation and accessibility are.
+blenderui = { version = "=0.6.0", default-features = false, features = ["slug", "gpu", "freetype", "anim", "a11y"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+strip = "symbols"

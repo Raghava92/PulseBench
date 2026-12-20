@@ -1,0 +1,23 @@
+[package]
+name = "pulsebench-cui"
+description = "PulseBench Workbench, CUI contender via cui-rs (org.pulsebench.cui)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "pulsebench-cui"
+path = "src/main.rs"
+
+[dependencies]
+pulsebench-core.workspace = true
+# Safe bindings; cui-sys compiles the vendored CUI 1.4.0 C amalgamation with
+# cc into this binary. The library name is `cui`.
+cui-rs = "=0.1.3"
+# cui-rs keeps its FFI module private; the generated calls (virtual list,
+# markdown) take raw cui-sys option structs, so name the same version here.
+cui-sys = "=0.1.3"
+pulsebench-material.workspace = true
+pulsebench-tray.workspace = true

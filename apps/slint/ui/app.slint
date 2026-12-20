@@ -1,0 +1,637 @@
+import { Button, CheckBox, ComboBox, LineEdit, ListView, Palette, ProgressIndicator, ScrollView, Slider, SpinBox, Switch, TextEdit } from "std-widgets.slint";
+import { Gallery } from "gallery.slint";
+
+export struct NoteItem {
+    id: string,
+    title: string,
+    folder: string,
+}
+
+export struct TaskItem {
+    index: int,
+    title: string,
+    priority: string,
+    due: string,
+    done: bool,
+    reminder: bool,
+    selected: bool,
+}
+
+// One Data Lab row, already formatted by the core.
+export struct RowItem {
+    cells: [string],
+}
+
+// One preview line. kind: 0 heading, 1 paragraph, 2 list item, 3 code,
+// 4 table row, 5 rule.
+export struct PreviewLine {
+    kind: int,
+    level: int,
+    depth: int,
+    text: string,
+}
+
+export component AppWindow inherits Window {
+    title: "PulseBench Workbench (Slint)";
+    preferred-width: 1180px;
+    preferred-height: 760px;
+    min-width: 720px;
+    min-height: 480px;
+    // Stage 5: clear over the Mica backdrop (femtovg's surface keeps alpha;
+    // the software renderer's does not, so Mica then shows in the title bar).
+    background: root.mica ? transparent : Palette.background;
+
+    in property <[NoteItem]> notes;
+    in property <[TaskItem]> tasks;
+    in property <[RowItem]> rows;
+    in property <[string]> columns: ["Id", "Name", "Category", "Region", "Amount", "Qty", "Score"];
+    in property <[string]> totals;
+    in property <[PreviewLine]> preview;
+    in property <string> current-id;
+    in property <string> status;
+    in property <int> task-filter;
+    in-out property <string> current-title;
+    in-out property <string> editor-text;
+    in-out property <string> query;
+    in-out property <string> row-filter;
+    in-out property <bool> dark;
+    in-out property <int> page: 0;
+    in property <string> help;
+    // Set by Rust when a new note opens; the editor takes focus and clears it.
+    in-out property <bool> editor-wants-focus;
+    // Settings (persisted by the core).
+    in property <bool> compact;
+    in property <int> font-scale: 100;
+    in property <bool> animations: true;
+    in property <bool> mica;
+    // Index into Solid, Mica, Mica Alt, Acrylic.
+    in property <int> material-index;
+    in property <bool> minimise-to-tray: true;
+    in property <bool> show-preview: true;
+    in property <[string]> font-scales: ["90%", "100%", "110%", "125%"];
+    // Controls gallery: written by Rust in sync, edited by widgets, read
+    // back by Rust in gallery-edited.
+    in-out property <int> g-clicks;
+    in-out property <bool> g-switch;
+    in-out property <bool> g-checked;
+    in-out property <int> g-radio;
+    in-out property <float> g-slider;
+    in-out property <int> g-choice;
+    in-out property <string> g-text;
+    in-out property <int> g-number;
+    in-out property <int> g-date-day;
+    in property <string> g-date;
+    in-out property <int> g-tab;
+    in-out property <[bool]> g-open: [true, false, false];
+    in-out property <int> g-progress;
+    in-out property <bool> g-popover;
+    in-out property <bool> g-menu;
+    in-out property <int> g-menu-choice: -1;
+    in-out property <bool> g-modal;
+    in property <string> g-toast;
+    in-out property <int> g-tool: -1;
+    in property <[string]> g-choices: ["Low", "Normal", "High", "Urgent"];
+    in property <[string]> g-radios: ["List", "Board", "Calendar"];
+    in property <[string]> g-tabs: ["General", "Editor", "Advanced"];
+    in property <[string]> g-branches: ["Projects", "Areas", "Archive"];
+    in property <[string]> g-leaves: ["Alpha, Beta", "Health, Home", "2025"];
+    in property <[string]> g-menu-items: ["Copy", "Rename", "Archive"];
+    in property <[string]> g-tools: ["Bold", "Italic", "Code", "Link"];
+    property <length> unit: root.compact ? 4px : 8px;
+
+    default-font-size: 14px * root.font-scale / 100;
+
+    callback page-selected(int);
+    callback search-edited(string);
+    callback note-selected(string);
+    callback new-note();
+    callback rename(string);
+    callback archive();
+    callback editor-edited(string);
+    callback task-filter-selected(int);
+    callback complete-visible();
+    callback task-toggled(int);
+    callback task-priority(int);
+    callback task-due(int, int);
+    callback rows-filtered(string);
+    callback sort-by(int);
+    callback theme-toggled(bool);
+    callback compact-toggled(bool);
+    callback font-scale-selected(int);
+    callback animations-toggled(bool);
+    callback material-selected(int);
+    callback tray-toggled(bool);
+    callback preview-toggled(bool);
+    // Any gallery widget changed: Rust reads every g-* property back.
+    callback gallery-edited();
+    // Toast button: true shows, false dismisses.
+    callback toast(bool);
+    // The shared keyboard contract: (key text, ctrl, shift); true when handled.
+    callback shortcut(string, bool, bool) -> bool;
+    // Escape with no modifier: close the gallery's top layer; true when one closed.
+    callback escape() -> bool;
+
+    // The search box owns the keyboard at startup: typing works immediately.
+    forward-focus: search;
+
+    // `changed` does not fire when the saved theme equals the default (light),
+    // so the scheme is also set once at start; otherwise the system's wins.
+    init => {
+        Palette.color-scheme = root.dark ? ColorScheme.dark : ColorScheme.light;
+    }
+    changed dark => {
+        Palette.color-scheme = root.dark ? ColorScheme.dark : ColorScheme.light;
+    }
+
+    // Sees every key before the focused widget, so a text box never
+    // swallows a shortcut chord.
+    FocusScope {
+    capture-key-pressed(event) => {
+        if (event.text == Key.Escape && !event.modifiers.control && !event.modifiers.alt
+                && !event.modifiers.shift && !event.modifiers.meta) {
+            if (root.escape()) {
+                return accept;
+            }
+        }
+        if (event.modifiers.control && !event.modifiers.alt) {
+            if (root.shortcut(event.text, event.modifiers.control, event.modifiers.shift)) {
+                return accept;
+            }
+        }
+        reject
+    }
+
+    HorizontalLayout {
+        Rectangle {
+            width: 180px;
+            background: root.mica ? Palette.alternate-background.with-alpha(0.45) : Palette.alternate-background;
+
+            VerticalLayout {
+                padding: 12px;
+                spacing: 6px;
+
+                Text {
+                    text: "PulseBench";
+                    font-size: 18px;
+                    font-weight: 600;
+                    color: Palette.foreground;
+                }
+
+                // Fluent System Icons (assets/fluent-icons, MIT), embedded at compile time and tinted with the text colour.
+                for item[index] in [
+                    { label: "Notes", icon: @image-url("../../../assets/fluent-icons/notepad_regular.svg") },
+                    { label: "Tasks", icon: @image-url("../../../assets/fluent-icons/checkbox_checked_regular.svg") },
+                    { label: "Data Lab", icon: @image-url("../../../assets/fluent-icons/table_regular.svg") },
+                    { label: "Settings", icon: @image-url("../../../assets/fluent-icons/settings_regular.svg") },
+                    { label: "Controls", icon: @image-url("../../../assets/fluent-icons/apps_regular.svg") },
+                ]: Button {
+                    text: item.label;
+                    icon: item.icon;
+                    colorize-icon: true;
+                    primary: root.page == index;
+                    clicked => {
+                        root.page-selected(index);
+                    }
+                }
+
+                Rectangle {
+                    vertical-stretch: 1;
+                }
+
+                Text {
+                    text: root.status;
+                    wrap: word-wrap;
+                    font-size: 11px;
+                    color: Palette.foreground;
+                    accessible-role: text;
+                    accessible-label: "Status: " + root.status;
+                }
+
+                Text {
+                    text: root.help;
+                    wrap: word-wrap;
+                    font-size: 10px;
+                    opacity: 0.7;
+                    color: Palette.foreground;
+                }
+            }
+        }
+
+        VerticalLayout {
+            padding: 8px;
+            spacing: 8px;
+
+            search := LineEdit {
+                // Its natural height: the page below takes the spare room.
+                height: self.preferred-height;
+                placeholder-text: "Search notes";
+                text <=> root.query;
+                accessible-label: "Search notes";
+                edited(text) => {
+                    root.search-edited(text);
+                }
+            }
+
+            if root.page == 0: HorizontalLayout {
+                spacing: 8px;
+
+                VerticalLayout {
+                    width: 300px;
+                    spacing: 6px;
+
+                    Button {
+                        text: "New note";
+                        clicked => {
+                            root.new-note();
+                        }
+                    }
+
+                    ListView {
+                        for note in root.notes: Rectangle {
+                            height: 44px;
+                            background: note.id == root.current-id ? Palette.selection-background : (touch.has-hover ? Palette.alternate-background : transparent);
+                            accessible-role: list-item;
+                            accessible-label: note.title;
+                            accessible-action-default => {
+                                root.note-selected(note.id);
+                            }
+
+                            touch := TouchArea {
+                                clicked => {
+                                    root.note-selected(note.id);
+                                }
+                            }
+
+                            VerticalLayout {
+                                padding-left: 12px;
+                                padding-right: 12px;
+                                alignment: center;
+
+                                Text {
+                                    text: note.title;
+                                    overflow: elide;
+                                    color: note.id == root.current-id ? Palette.selection-foreground : Palette.foreground;
+                                }
+
+                                Text {
+                                    text: note.folder;
+                                    font-size: 11px;
+                                    opacity: 0.7;
+                                    color: note.id == root.current-id ? Palette.selection-foreground : Palette.foreground;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if root.current-id == "": Text {
+                    text: "Select a note";
+                    color: Palette.foreground;
+                }
+
+                if root.current-id != "": VerticalLayout {
+                    spacing: 6px;
+
+                    HorizontalLayout {
+                        spacing: 8px;
+
+                        title-edit := LineEdit {
+                            text <=> root.current-title;
+                            accessible-label: "Note title";
+                            accepted(text) => {
+                                root.rename(text);
+                            }
+                        }
+
+                        Button {
+                            text: "Rename";
+                            clicked => {
+                                root.rename(title-edit.text);
+                            }
+                        }
+
+                        Button {
+                            text: "Archive";
+                            clicked => {
+                                root.archive();
+                            }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 8px;
+
+                        TextEdit {
+                            property <bool> wants-focus: root.editor-wants-focus;
+                            changed wants-focus => {
+                                if (self.wants-focus) {
+                                    self.focus();
+                                    root.editor-wants-focus = false;
+                                }
+                            }
+                            init => {
+                                if (root.editor-wants-focus) {
+                                    self.focus();
+                                    root.editor-wants-focus = false;
+                                }
+                            }
+                            text <=> root.editor-text;
+                            accessible-label: "Markdown source";
+                            edited(text) => {
+                                root.editor-edited(text);
+                            }
+                        }
+
+                        if root.show-preview: ScrollView {
+                            VerticalLayout {
+                                alignment: start;
+                                spacing: 4px;
+
+                                for line in root.preview: Text {
+                                    text: line.kind == 2 ? line.text : (line.kind == 5 ? "────────────" : line.text);
+                                    wrap: word-wrap;
+                                    font-size: line.kind == 0 ? (26px - line.level * 2px) : 14px;
+                                    font-weight: line.kind == 0 ? 700 : 400;
+                                    font-family: line.kind == 3 || line.kind == 4 ? "Consolas" : "";
+                                    color: Palette.foreground;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if root.page == 1: VerticalLayout {
+                spacing: 6px;
+
+                HorizontalLayout {
+                    spacing: 6px;
+                    alignment: start;
+
+                    for label[index] in ["All", "Open", "Done"]: Button {
+                        text: label;
+                        primary: root.task-filter == index;
+                        clicked => {
+                            root.task-filter-selected(index);
+                        }
+                    }
+
+                    Button {
+                        text: "Complete visible";
+                        clicked => {
+                            root.complete-visible();
+                        }
+                    }
+                }
+
+                ListView {
+                    for task in root.tasks: Rectangle {
+                        height: 36px;
+                        background: task.selected ? Palette.selection-background : transparent;
+
+                        HorizontalLayout {
+                            padding-left: 12px;
+                            padding-right: 12px;
+                            spacing: 8px;
+
+                            CheckBox {
+                                checked: task.done;
+                                toggled => {
+                                    root.task-toggled(task.index);
+                                }
+                            }
+
+                            Button {
+                                text: task.priority;
+                                clicked => {
+                                    root.task-priority(task.index);
+                                }
+                            }
+
+                            Button {
+                                text: "−";
+                                clicked => {
+                                    root.task-due(task.index, -1);
+                                }
+                            }
+
+                            Text {
+                                text: task.due;
+                                vertical-alignment: center;
+                                color: Palette.foreground;
+                            }
+
+                            Button {
+                                text: "+";
+                                clicked => {
+                                    root.task-due(task.index, 1);
+                                }
+                            }
+
+                            Text {
+                                text: task.reminder ? "⏰" : "";
+                                vertical-alignment: center;
+                            }
+
+                            Text {
+                                text: task.title;
+                                overflow: elide;
+                                vertical-alignment: center;
+                                color: Palette.foreground;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if root.page == 2: VerticalLayout {
+                spacing: 6px;
+
+                LineEdit {
+                    width: 260px;
+                    placeholder-text: "Filter rows";
+                    text <=> root.row-filter;
+                    edited(text) => {
+                        root.rows-filtered(text);
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 16px;
+                    alignment: start;
+
+                    for total in root.totals: Text {
+                        text: total;
+                        color: Palette.foreground;
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 4px;
+                    alignment: start;
+
+                    for column[index] in root.columns: Button {
+                        text: column;
+                        width: index == 1 ? 220px : 100px;
+                        clicked => {
+                            root.sort-by(index);
+                        }
+                    }
+                }
+
+                // ListView only instantiates the visible rows.
+                ListView {
+                    for row in root.rows: HorizontalLayout {
+                        height: 26px;
+                        spacing: 4px;
+
+                        for cell[index] in row.cells: Text {
+                            text: cell;
+                            width: index == 1 ? 220px : 100px;
+                            overflow: elide;
+                            vertical-alignment: center;
+                            color: Palette.foreground;
+                        }
+                    }
+                }
+            }
+
+            if root.page == 3: VerticalLayout {
+                padding: 16px;
+                spacing: 12px;
+                alignment: start;
+
+                Text {
+                    text: "Appearance";
+                    font-size: 16px;
+                    font-weight: 600;
+                    color: Palette.foreground;
+                }
+
+                Switch {
+                    text: "Dark theme";
+                    checked <=> root.dark;
+                    toggled => {
+                        root.theme-toggled(self.checked);
+                    }
+                }
+
+                CheckBox {
+                    text: "Compact density";
+                    checked: root.compact;
+                    toggled => {
+                        root.compact-toggled(self.checked);
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+
+                    Text {
+                        text: "Font scale";
+                        vertical-alignment: center;
+                        color: Palette.foreground;
+                    }
+
+                    for label[index] in root.font-scales: Button {
+                        text: label;
+                        primary: (index == 0 && root.font-scale == 90) || (index == 1 && root.font-scale == 100) || (index == 2 && root.font-scale == 110) || (index == 3 && root.font-scale == 125);
+                        clicked => {
+                            root.font-scale-selected(index);
+                        }
+                    }
+                }
+
+                CheckBox {
+                    text: "Animations";
+                    checked: root.animations;
+                    toggled => {
+                        root.animations-toggled(self.checked);
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 8px;
+                    Text {
+                        text: "Window material";
+                        vertical-alignment: center;
+                    }
+                    ComboBox {
+                        model: ["Solid", "Mica", "Mica Alt", "Acrylic"];
+                        current-index: root.material-index;
+                        selected => {
+                            root.material-selected(self.current-index);
+                        }
+                    }
+                }
+
+                CheckBox {
+                    text: "Minimise to tray";
+                    checked: root.minimise-to-tray;
+                    toggled => {
+                        root.tray-toggled(self.checked);
+                    }
+                }
+
+                CheckBox {
+                    text: "Show preview beside the editor";
+                    checked: root.show-preview;
+                    toggled => {
+                        root.preview-toggled(self.checked);
+                    }
+                }
+
+                Text {
+                    text: "Keyboard shortcuts";
+                    font-size: 16px;
+                    font-weight: 600;
+                    color: Palette.foreground;
+                }
+
+                Text {
+                    text: root.help;
+                    wrap: word-wrap;
+                    color: Palette.foreground;
+                }
+            }
+
+            if root.page == 4: Gallery {
+                clicks <=> root.g-clicks;
+                switch-on <=> root.g-switch;
+                checked <=> root.g-checked;
+                radio <=> root.g-radio;
+                slider <=> root.g-slider;
+                choice <=> root.g-choice;
+                text-value <=> root.g-text;
+                number <=> root.g-number;
+                date-day <=> root.g-date-day;
+                date: root.g-date;
+                tab <=> root.g-tab;
+                open <=> root.g-open;
+                progress <=> root.g-progress;
+                popover <=> root.g-popover;
+                menu <=> root.g-menu;
+                menu-choice <=> root.g-menu-choice;
+                modal <=> root.g-modal;
+                toast-text: root.g-toast;
+                tool <=> root.g-tool;
+                choices: root.g-choices;
+                radios: root.g-radios;
+                tabs: root.g-tabs;
+                branches: root.g-branches;
+                leaves: root.g-leaves;
+                menu-items: root.g-menu-items;
+                tools: root.g-tools;
+                unit: root.unit;
+                edited => {
+                    root.gallery-edited();
+                }
+                toast(show) => {
+                    root.toast(show);
+                }
+            }
+        }
+    }
+    }
+}

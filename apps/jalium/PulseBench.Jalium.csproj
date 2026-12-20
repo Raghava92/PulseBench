@@ -1,0 +1,63 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    PulseBench Workbench on Jalium.UI (C# code, no JALXAML). Jalium packages are pinned together at one
+    version. The shared Rust core comes in two ways:
+      - NativeAOT (default, -p:NativeAot=true): pulsebench_core_ffi.lib linked statically (DirectPInvoke).
+      - Conventional .NET (-p:NativeAot=false): JIT, self-contained; pulsebench_core_ffi.dll beside the exe.
+    tools/stage9_build.ps1 -Only jalium builds the core and publishes the NativeAOT form.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <RootNamespace>PulseBench.Jalium</RootNamespace>
+    <AssemblyName>pulsebench-jalium</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <OptimizationPreference>Speed</OptimizationPreference>
+    <!-- Same runtime trims and GC settings as the AwAUI contender, so the two .NET apps are measured alike. -->
+    <StackTraceSupport>false</StackTraceSupport>
+    <IlcGenerateStackTraceData>false</IlcGenerateStackTraceData>
+    <IlcFoldIdenticalMethodBodies>true</IlcFoldIdenticalMethodBodies>
+    <EventSourceSupport>false</EventSourceSupport>
+    <DebuggerSupport>false</DebuggerSupport>
+    <MetadataUpdaterSupport>false</MetadataUpdaterSupport>
+    <HttpActivityPropagationSupport>false</HttpActivityPropagationSupport>
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <GarbageCollectionAdaptationMode>1</GarbageCollectionAdaptationMode>
+    <NativeAot Condition="'$(NativeAot)' == ''">true</NativeAot>
+    <PublishAot>$(NativeAot)</PublishAot>
+    <JaliumVersion>26.11.2</JaliumVersion>
+    <PulseBenchRelease>$(MSBuildThisFileDirectory)../../target/release/</PulseBenchRelease>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Jalium.UI.Desktop" Version="$(JaliumVersion)" />
+  </ItemGroup>
+  <!-- The C ABI binding is shared with the AwAUI contender, one source for both C# apps. -->
+  <ItemGroup>
+    <Compile Include="../awaui/Native.cs" Link="Shared/Native.cs" />
+    <Compile Include="../awaui/Core.cs" Link="Shared/Core.cs" />
+    <Compile Include="../awaui/FluentIcons.cs" Link="Shared/FluentIcons.cs" />
+  </ItemGroup>
+  <!-- System libraries per `cargo rustc -p pulsebench-core-ffi -release -print native-static-libs`. -->
+  <ItemGroup Condition="'$(NativeAot)' == 'true'">
+    <DirectPInvoke Include="pulsebench_core_ffi" />
+    <NativeLibrary Include="$(PulseBenchRelease)pulsebench_core_ffi.lib" />
+    <NativeLibrary Include="advapi32.lib;ntdll.lib;userenv.lib;ws2_32.lib;bcrypt.lib;synchronization.lib;dwmapi.lib;user32.lib;gdi32.lib;comctl32.lib" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(NativeAot)' != 'true'">
+    <Content Include="$(PulseBenchRelease)pulsebench_core_ffi.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="PulseBenchRequireFfi" BeforeTargets="Build">
+    <Error Condition="!Exists('$(PulseBenchRelease)pulsebench_core_ffi.lib')"
+           Text="Missing the core library. Run: cargo build --release -j 2 -p pulsebench-core-ffi" />
+  </Target>
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" />
+  </ItemGroup>
+</Project>

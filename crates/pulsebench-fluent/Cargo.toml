@@ -1,0 +1,11 @@
+[package]
+name = "pulsebench-fluent"
+description = "Shared Fluent 2 design tokens and the bundled subset of Microsoft's Fluent System Icons"
+version = "4.0.0"
+edition = "2021"
+rust-version = "1.88"
+license = "MIT"
+publish = false
+
+# No dependencies: plain data every contender can take, including the separate workspaces.
+[dependencies]

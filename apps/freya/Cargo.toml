@@ -1,0 +1,21 @@
+[package]
+name = "pulsebench-freya"
+version = "4.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+freya = { version = "0.4.3", features = ["code-editor"] }
+futures-timer = "3"
+pulsebench-core = { path = "../../crates/pulsebench-core" }
+pulsebench-material = { path = "../../crates/pulsebench-material" }
+pulsebench-fluent = { path = "../../crates/pulsebench-fluent" }
+pulsebench-tray = { path = "../../crates/pulsebench-tray" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+strip = "symbols"

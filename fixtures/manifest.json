@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "seed": 5788616816582602804,
+  "fixtures": [
+    {
+      "profile": "normal",
+      "file": "pulsebench-fixture-v1-normal.json",
+      "bytes": 255426,
+      "file_sha256": "4f0d157b9f161dcc5495ff364b5724e2e12ee027603c2abe2cb314fe51ec4711",
+      "notes": 100,
+      "tasks": 300,
+      "rows": 1000,
+      "notes_sha256": "12eded0cdf966272f01c25d076e3fd9ecf8e913a06ae8508c7fa6f382f68cd95",
+      "tasks_sha256": "fffff3e5393bb085fadec6a401f77aa6f66e7217ddbc9c8f5445d09f9ff591e3",
+      "rows_sha256": "00e9fa847451a7c21fc476551183dd4d2985d007064b987fb8fda8650808d1dc"
+    },
+    {
+      "profile": "bench",
+      "file": "pulsebench-fixture-v1-bench.json",
+      "bytes": 1538570,
+      "file_sha256": "5c4557a574fcc3a9d771f48cd84f6b3abfe0052b7f6ed9ffde01ac5fd90c2595",
+      "notes": 100,
+      "tasks": 300,
+      "rows": 10000,
+      "notes_sha256": "6c24ca983269aa7614261e74c7f85d753d91601e2fd5a35abe33a20d50ad3b67",
+      "tasks_sha256": "fffff3e5393bb085fadec6a401f77aa6f66e7217ddbc9c8f5445d09f9ff591e3",
+      "rows_sha256": "00dddc73cfbf5a47a9b06bb11997b5e5511e62afd12a4748f6c1ada5d111facf"
+    }
+  ]
+}
