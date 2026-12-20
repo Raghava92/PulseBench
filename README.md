@@ -21,8 +21,9 @@ Requires [Rust](https://rust-lang.org/), [PowerShell 7](https://learn.microsoft.
 | Build selected apps | `./build.ps1 -Only iced,slint` | `./build.sh iced slint` |
 | Run benchmarks | `./test.ps1 -Suite Bench` | — |
 | Heavy workload | `./test.ps1 -Suite Heavy` | — |
+| Hub scenarios | `./test.ps1 -Suite Hub` | — |
 
-Benchmarks require Windows. Reports are saved to `results/bench/<run-id>/`.
+**Windows-only:** hub scenarios, benchmarks and heavy workload. They drive each app through Windows UI Automation and read Win32 and DWM state, so `test.sh` runs unit tests only and reports the rest as skipped. AwAUI and Jalium.UI also build only on Windows. Reports are saved to `results/bench/<run-id>/`.
 
 ## The benchmark application
 
