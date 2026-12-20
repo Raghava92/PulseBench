@@ -1,26 +1,39 @@
 # PulseBench
 
-**16 cross-platform desktop UI frameworks. One application. Direct comparison.**
+**16 desktop UI frameworks for cross-platform application development. One real-world application.**
 
-PulseBench compares 16 desktop UI frameworks by building the same application, **PulseBench Workbench**, with each one. The goal is to find fast, lightweight and easy-to-use frameworks for everything from small utilities to large desktop applications. Tests measure startup speed, RAM, CPU, GPU, scrolling, responsiveness, background usage and UI quality on Windows 11.
+PulseBench is an open-source project that builds the same desktop application with 16 UI frameworks to compare startup, resource usage, responsiveness, rendering and UI quality. Its goal is to help developers choose the right foundation for everything from small utilities to complex desktop applications.
 
-[Full benchmark report (PDF)](docs/PulseBench_Final_Report.pdf) · [Executable releases](../../releases)
+![PulseBench benchmark highlights: Iced first run 300 ms; NSH first scroll response 11 ms; Slint average heavy RAM 11.6 MB; AwAUI average heavy CPU 0.9%](assets/visuals/01-overview.svg)
 
-## Why PulseBench Workbench?
+[Full benchmark report (PDF)](docs/PulseBench_Final_Report.pdf) · [Download executables](../../releases)
 
-A simple demo cannot show how a framework performs in a real desktop application. Workbench combines searchable notes, Markdown editing and live preview, task management, a sortable 10,000-row data list, Fluent controls, themes, window effects and system tray support.
+**Overall picks:** Iced and Rustolonia. GPUI and NSH lead the UI, UX and control rankings.
 
-All 16 applications use the same Rust core and test data to compare everyday interaction, large-list rendering, background resource usage and heavier workloads under similar conditions.
+## The benchmark application
+
+PulseBench Workbench combines searchable notes, Markdown editing and live preview, task management, a sortable 10,000-row data list, Fluent controls, themes, window effects and system tray support. Unlike a simple demo, it tests everyday interactions, data-heavy views and background behavior using the same Rust core and test data.
+
+<details>
+<summary>View Workbench screenshots</summary>
+
+![Earlier Workbench builds: NSH notes and controls, AwAUI tasks and egui settings](assets/visuals/09-workbench-ui-showcase.png)
+
+Selected original captures from earlier builds.
+
+</details>
 
 ## Test environment and method
 
 Windows 11 · Intel Core i5 (8th generation) · 8 GB RAM · NVIDIA GeForce MX150 (2 GB) · 60 Hz at 125% scaling · Release builds.
 
-- **Scripted tests:** 10 warm launches, first run with an empty data folder, scrolling, typing, page and theme changes, three minutes of heavy use, background resource usage and correctness scenarios. Process-tree counters and composed-screen changes are measured externally.
-- **Task Manager tests:** all 16 applications launched together, left idle, minimized to the taskbar and tray, then reopened.
-- **Hands-on tests:** startup, responsiveness, controls, appearance and ease of use.
+- **Scripted tests:** 10 warm launches, first run with an empty data folder, scrolling, typing, page and theme changes, three minutes of heavy use, background measurements and correctness tests.
+- **Task Manager tests:** all 16 applications launched together, left idle, minimized to the taskbar and tray, then restored.
+- **Hands-on tests:** startup, responsiveness, controls, appearance and ease of development.
 
-## Contenders
+Scripted measurements use process-tree counters and composed-screen changes.
+
+## Contenders (16)
 
 | Toolkit | Language | Version | Graphics backend | Backdrop scope |
 |---|---|---|---|---|
@@ -44,48 +57,61 @@ Windows 11 · Intel Core i5 (8th generation) · 8 GB RAM · NVIDIA GeForce MX150
 - **Graphics backend:** reported configuration and graphics modules loaded by each build.
 - **Title-bar backdrop:** the toolkit's renderer draws an opaque client area, so Mica shows only in the title bar.
 
-## Results
+## Benchmark results
 
-Executable sizes, Task Manager memory readings and scripted test results. Lower values are better.
+### Resource efficiency
 
-| Framework | EXE (MB) | Launch RAM (MB) | Tray idle RAM (MB) | Warm ready (ms) | Heavy CPU avg (%) | Heavy RAM avg (MB) | Heavy UI p95 (ms) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Iced | 14 | 14.2 | 0.1 | 456.0 | 3.9 | 16.1 | 25.7 |
-| Rustolonia | 3.9 | 32.2 | 0.2 | 488.8 | 3.9 | 73.0 | 0.2 |
-| NSH | 25 | 32.1 | 1.0 | 786.3 | 1.7 | 55.4 | 0.2 |
-| GPUI | 30 | 20.4 | 0.9 | 737.6 | 1.8 | 35.5 | 0.8 |
-| egui | 16 | 131.4 | 1.3 | 964.8 | 2.8 | 125.4 | 14.3 |
-| AwAUI | 20 | 37.3 | 0.8 | 812.3 | 0.9 | 106.9 | 0.5 |
-| Rune | 45 | 90.9 | 1.0 | 241.2 | 7.9 | 159.1 | 13.2 |
-| FerroUI | 52 | 56.4 | 1.2 | 744.0 | 2.0 | 107.9 | 0.8 |
-| Slint | 19 | 27.1 | 0.9 | 440.7 | 3.2 | 11.6 | 3.0 |
-| BUI | 9.5 | 33.6 | 0.4 | 401.5 | 0.2 | 42.7 | 0.1 |
-| CUI | 2.6 | 17.1 | 0.6 | 504.3 | 15.2 | 25.5 | 14.4 |
-| Jalium.UI | 54 | 71.0 | 0.6 | 947.5 | 3.4 | 199.2 | 14.9 |
-| Floem | 18 | 129.9 | 0.5 | 408.9 | 1.6 | 138.8 | 9.9 |
-| Freya | 26 | 24.8 | 1.2 | 640.7 | 1.5 | 25.3 | 2.4 |
-| Dioxus | 6.7 | 88.3 | 15.2 | 980.4 | 8.6 | 213.4 | 0.6 |
-| zgui | 31 | 135.6 | 1.5 | 4,820.5 | 1.8 | 177.5 | 10.7 |
+![Resource efficiency map: heavy-use CPU and RAM, with bubble area representing executable size](assets/visuals/02-resource-efficiency-map.svg)
 
-Launch and tray idle RAM are Task Manager readings (tray idle after 10+ minutes). Windows can reduce RAM usage without freeing all allocated memory. Warm ready measures when the app is ready to use; p95 is the 95th percentile. EXE sizes exclude separate dependencies.
+### Performance comparison
 
-### Best results by performance metric
+![Performance fingerprint: all 16 frameworks compared across executable size, launch RAM, tray RAM, warm startup, heavy CPU, heavy RAM and UI-thread latency](assets/visuals/03-performance-fingerprint.svg)
+
+Lower values generally indicate lower resource usage or latency. Warm ready measures the time until content is ready and still; p95 is the 95th percentile. Each heatmap column is ranked separately.
+
+<details>
+<summary>Executable size and launch memory</summary>
+
+![Executable size and launch RAM of all 16 frameworks](assets/visuals/04-size-and-launch.svg)
+
+EXE sizes exclude separate dependencies.
+
+</details>
+
+<details>
+<summary>CPU and memory during heavy use</summary>
+
+![Average CPU and memory usage during three minutes of scripted work](assets/visuals/05-heavy-use.svg)
+
+</details>
+
+<details>
+<summary>Memory lifecycle — launch, idle, taskbar, tray and restore</summary>
+
+![Memory across ten Task Manager test states for all 16 frameworks](assets/visuals/06-memory-lifecycle.svg)
+
+Task Manager measures resident memory; Windows can trim the working set without freeing all committed memory.
+
+</details>
+
+<details>
+<summary>Scrolling and UI responsiveness</summary>
+
+![First scroll response, scroll UI-thread latency, page switch and theme switch](assets/visuals/07-responsiveness.svg)
+
+Scroll update rates are not display FPS. Scripted workload comparisons include builds with recorded scroll updates.
+
+</details>
+
+<details>
+<summary>Additional benchmark leaders</summary>
 
 | Measurement | Best recorded result |
 |---|---|
-| Smallest executable | CUI — 2.6 MB |
-| Lowest launch RAM | Iced — 14.2 MB |
-| Lowest settled tray RAM | Iced — 0.1 MB |
-| Fastest warm readiness | Rune — 241.2 ms |
-| Fastest first run | Iced — 300 ms |
 | Lowest idle and tray commit | Slint — 12.0 MB and 11.9 MB |
-| Lowest heavy-use RAM | Slint — 11.6 MB |
-| Lowest heavy-use CPU | AwAUI — 0.9% average |
 | Lowest heavy-use CPU peak | Freya — 3.6% |
-| Lowest heavy UI-thread latency | NSH and Rustolonia — 0.2 ms p95 |
 | Lowest heavy peak and post-heavy commit | Slint — 14.1 MB and 13.7 MB |
 | Shortest scroll visual-change gap | zgui — 18.2 ms p95 |
-| Fastest first scroll response | NSH — 11 ms |
 | Lowest scroll CPU | Freya — 1.3% |
 | Lowest scroll UI-thread latency | FerroUI and Dioxus — 0.3 ms p95 |
 | Highest scroll update rate | Jalium.UI — 32.7 updates/s |
@@ -93,27 +119,13 @@ Launch and tray idle RAM are Task Manager readings (tray idle after 10+ minutes)
 | Fastest page switch | CUI — 19.5 ms |
 | Fastest theme switch | AwAUI — 38 ms |
 
-Scripted workload comparisons include builds with recorded scroll updates. Scroll update rates are not display FPS.
+</details>
 
 ## Overall rankings and tiers
 
 The rankings reflect overall hands-on experience.
 
-| Rank | Framework | Tier |
-|---:|---|---|
-| 1 | Iced | Leading |
-| 2 | Rustolonia | Leading |
-| 3 | NSH | Excellent |
-| 4 | GPUI | Excellent |
-| 5 | egui | Excellent |
-| 6 | AwAUI | Excellent |
-| 7 | Rune | Great |
-| 8 | FerroUI | Great |
-| 9 | Slint | Great |
-| 10 | BUI | Great |
-| 11 | CUI and Jalium.UI | Conditional |
-| 12 | Floem, Freya and Dioxus | Conditional |
-| 13 | zgui | Conditional |
+![Overall framework tiers: Leading, Excellent, Great and Conditional](assets/visuals/08-framework-tiers.svg)
 
 ### UI, UX and control rankings
 
@@ -132,21 +144,7 @@ Rankings consider the range and quality of controls, consistency with Fluent des
 
 ## Framework recommendations by application type
 
-Priority 1 is the first choice; lower priorities are alternatives.
-
-| Application type | Priority 1 | Priority 2 | Priority 3 | Priority 4 |
-|---|---|---|---|---|
-| Tiny utilities, tray tools, launchers and installers | Iced | Slint | — | — |
-| File managers | GPUI | NSH | Iced | Rustolonia |
-| Backup, sync and system utilities | Iced | Rustolonia | NSH | — |
-| Notes, calendars, email and productivity | Rustolonia | Iced | GPUI | — |
-| IDEs, editors, terminals, Git and database tools | GPUI | NSH | Rustolonia | egui |
-| Enterprise suites, CRM, ERP, inventory and complex forms | Rustolonia | AwAUI | FerroUI | — |
-| Docker, Kubernetes, infrastructure and network clients | Iced | Rustolonia | GPUI | — |
-| Data visualization, CAD, scientific and engine tools | egui | GPUI | Slint | — |
-| Embedded interfaces and industrial HMI | Slint | — | — | — |
-| Custom GPU interfaces and animation | Rune | GPUI | — | — |
-| Web and native hybrid applications | Dioxus | Native shell with WebView2 on Windows | — | — |
+![Framework selection matrix with four recommendation priorities for each application type](assets/visuals/10-framework-selection.svg)
 
 ## Conclusions
 
@@ -165,11 +163,7 @@ Priority 1 is the first choice; lower priorities are alternatives.
 - **Floem:** Offers a reactive UI architecture, but the tested build showed noticeable lag, loading glitches and relatively high active memory use. It needs further improvement before it can be recommended for general desktop applications.
 - **Freya:** Low CPU use during scrolling and heavy workloads. Recurring background CPU activity and a developing control ecosystem are trade-offs.
 - **Dioxus:** Useful for teams familiar with web development and hybrid interfaces. WebView2 adds browser-process overhead, and the tested build retains more memory during idle and heavy use.
-- **zgui:** Offers immediate-mode UI for graphical tools, but slow startup, high active memory use and limited general-purpose controls make it difficult to recommend at present.
-
-Floem and zgui are not recommended for new general-purpose desktop projects at this stage. Both need further development or improvements in their tested implementations before reconsideration.
-
-Iced and Rustolonia are the leading general-purpose choices. NSH and GPUI stand out for rich, responsive interfaces, while egui and AwAUI offer strong options for interactive tools and CPU-efficient applications. The best choice depends on the workload, required controls and deployment needs.
+- **zgui:** A developing GUI framework with a retained GPU renderer. Slow startup and high active memory use in the tested build make it difficult to recommend for general desktop applications at present.
 
 Results describe the tested Windows builds, not every possible implementation. Performance on macOS, Linux and much larger workloads has not been established by these tests.
 
