@@ -175,7 +175,7 @@ Results describe the tested Windows builds, not every possible implementation. P
 
 ## Quick start
 
-Requirements: [Rust](https://rustup.rs/), [PowerShell 7](https://github.com/PowerShell/PowerShell) on Windows or Bash on macOS and Linux, [.NET 11 SDK](https://dotnet.microsoft.com/en-us/) for Windows .NET contenders, and the [NSH CLI](https://nsh.dev/) for NSH. The Rust version is pinned in `rust-toolchain.toml`.
+Requirements: [Rust](https://rust-lang.org/), [PowerShell 7](https://learn.microsoft.com/en-us/powershell/) on Windows or Bash on macOS and Linux, [.NET 11 SDK](https://dotnet.microsoft.com/en-us/) for Windows .NET contenders, and the [NSH CLI](https://nsh.dev/docs/installation/) for NSH. The Rust version is pinned in `rust-toolchain.toml`.
 
 | Action | Windows (PowerShell 7) | macOS and Linux (Bash) |
 |---|---|---|
